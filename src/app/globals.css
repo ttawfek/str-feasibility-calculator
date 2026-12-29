@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0a0d14);
+  --surface: light-dark(#f4f4f4, #131824);
+  --ink: light-dark(#111111, #e9edf3);
+  --muted: light-dark(#595959, #9aa5b5);
+  --line: light-dark(#dcdcdc, #262e3d);
+  --accent: light-dark(#1a4be0, #5ab9fc);
+  --on-accent: light-dark(#ffffff, #0a0d14);
+  --wash: light-dark(#1a4be01a, #5ab9fc24);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-chivo), "Helvetica Neue", sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --breakpoint-lg: 901px;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    overflow-x: clip;
+  }
+  h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  button,
+  label {
+    touch-action: manipulation;
+  }
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@utility wrap {
+  width: min(100% - 2 * clamp(20px, 5.5vw, 80px), 1280px);
+  margin-inline: auto;
+}
+@utility split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px clamp(32px, 6vw, 96px);
+  @media (width >= 901px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+/* Press feedback. */
+@utility press {
+  transition: transform 140ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
+}
+@utility press-row {
+  transition: transform 140ms var(--ease-out);
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+@layer components {
+  /* Segmented control: a clipped copy slides over, so text and ground change together. */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .seg > label,
+  .seg > button,
+  .seg-active > span {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+  }
+  .seg:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .seg-active {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--bg);
+    pointer-events: none;
+    transition: clip-path 220ms var(--ease-in-out);
+  }
+
+  .occupancy {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 44px;
+    background: none;
+    touch-action: pan-y;
+  }
+  .occupancy::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+  }
+  .occupancy::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .occupancy::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .occupancy::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -10px;
+    border: 4px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+    transition: transform 160ms var(--ease-out);
+  }
+  .occupancy::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 4px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .occupancy:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  .plot text {
+    font-size: 14px;
+    fill: var(--muted);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  .plot .plot-ink {
+    fill: var(--ink);
+  }
+  .plot .plot-accent {
+    font-size: 16px;
+    font-weight: 500;
+    fill: var(--accent);
+  }
+  .plot-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 160ms var(--ease-out);
+  }
+  .plot:active .plot-dot {
+    transform: scale(1.25);
+  }
+
+  .check {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--muted);
+    border-radius: 4px;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+  .check::after {
+    content: "";
+    width: 12px;
+    height: 6px;
+    border: solid var(--on-accent);
+    border-width: 0 0 2px 2px;
+    transform: translateY(-2px) rotate(-45deg);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 180ms var(--ease-out);
+  }
+  .check:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .check:checked::after {
+    clip-path: inset(-2px);
+  }
+
+  .number {
+    appearance: textfield;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    background: none;
+    outline: 0;
+  }
+  .number::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  .arch-fill {
+    transition: stroke-dashoffset 300ms var(--ease-out);
+  }
+  .bar-fill {
+    transform-origin: left;
+    transition: transform 260ms var(--ease-out);
+  }
+}
+
+/* Dragging, typing and keyboard use update instantly. */
+[data-motion="off"] :is(.seg-active, .arch-fill, .bar-fill) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}
